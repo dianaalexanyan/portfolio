@@ -48,14 +48,30 @@ A review of a small ad-reporting script: seven findings in order of priority, th
 
 [**Report**](code-review-sample/REVIEW.md) | [**Project**](code-review-sample)
 
+### Show manager
+
+[![Show manager: a REST API and text menu for what to watch next](show-manager/docs/banner.png)](show-manager)
+
+A REST API and text menu for tracking shows: watchlists, ratings and suggestions from the genres you watch.
+
+![Python](show-manager/docs/badges/python-a33a08.svg) ![FastAPI](show-manager/docs/badges/fastapi-a33a08.svg) ![SQLAlchemy](show-manager/docs/badges/sqlalchemy-a33a08.svg) ![pytest](show-manager/docs/badges/pytest-a33a08.svg)
+
+[**Project**](show-manager)
+
 ## More to try
 
 | Purchasing board | Stock and profit planner |
 |---|---|
-| [![Purchasing board](https://raw.githubusercontent.com/dianaalexanyan/dianaalexanyan.github.io/main/images/purchasing.png)](https://dianaalexanyan.github.io/demo/purchasing.html) | [![Stock and profit planner](https://raw.githubusercontent.com/dianaalexanyan/dianaalexanyan.github.io/main/images/stock-planner.png)](https://dianaalexanyan.github.io/demo/stock-planner.html) |
+| [![Purchasing board](docs/images/purchasing.png)](https://dianaalexanyan.github.io/demo/purchasing.html) | [![Stock and profit planner](docs/images/stock-planner.png)](https://dianaalexanyan.github.io/demo/stock-planner.html) |
 | Supplier orders, delays and budgets. [Try it](https://dianaalexanyan.github.io/demo/purchasing.html) | What to reorder and where ads cost too much. [Try it](https://dianaalexanyan.github.io/demo/stock-planner.html) |
 
-Also see [Show manager](https://github.com/dianaalexanyan/show-manager), a REST API built with FastAPI.
+
+## Study projects
+
+| Traffic prediction | Emoji prediction |
+|---|---|
+| [![Average vehicles by day and hour](study-projects/traffic-prediction/docs/banner.png)](study-projects/traffic-prediction) | [![Right answers for each emoji](study-projects/emoji-prediction/docs/banner.png)](study-projects/emoji-prediction) |
+| A decision tree that predicts how heavy traffic will be | A small neural network that picks an emoji for a sentence |
 
 ## What I can help with
 
@@ -64,4 +80,4 @@ Also see [Show manager](https://github.com/dianaalexanyan/show-manager), a REST 
 - **Code review:** Python, SQL and AI-generated code
 - **Security check for small teams:** access, passwords and keys in code, backups
 
-All data here is synthetic. Nothing comes from an employer or a client.
+The business data here is synthetic, and nothing comes from an employer or a client. The website is in [`docs`](docs).

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchasing board: demo with invented data</title><meta name="description" content="Follow orders from suppliers, see what is late and what it does to the budget."><link rel="stylesheet" href="demo.css">
+<style>
+.grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:20px; align-items:start; } @media (max-width:980px) { .grid { grid-template-columns:minmax(0,1fr); } }
+.steps { display:inline-flex; gap:3px; vertical-align:middle; margin-right:10px; } .steps i { width:15px; height:8px; background:#ddd5e2; } .steps i.on { background:var(--ink); } .steps.islate i.on { background:var(--accent); }
+.budget li { margin-top:16px; } .budget .row { display:flex; justify-content:space-between; gap:12px; } .bar { height:12px; background:#e9e3ed; margin:5px 0 3px; } .bar i { display:block; height:100%; background:var(--ink); } .over .bar i { background:var(--accent); }
+dialog { border:0; padding:0; width:min(520px,calc(100vw - 32px)); color:var(--ink); } dialog::backdrop { background:rgb(43 27 61/.5); } .box { padding:26px 28px; } .box dl { display:grid; grid-template-columns:auto 1fr; gap:6px 20px; margin:16px 0; } .box dt { color:var(--soft); }
+.path { border-left:2px solid #ddd5e2; margin:18px 0 22px 6px; } .path li { padding:4px 0 4px 20px; position:relative; color:var(--soft); } .path li::before { content:""; position:absolute; left:-7px; top:11px; width:12px; height:12px; border-radius:50%; background:#ddd5e2; } .path .done { color:var(--ink); } .path .done::before { background:var(--ink); } .path .now { font-weight:600; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; }
+</style></head><body><main>
+<div class="head"><div><h1>Purchasing board</h1><p class="soft">Autumn and winter orders on 1 October 2026</p></div><p class="soft">Invented shop and data. <a href="../">Back to my portfolio</a></p></div>
+<dl class="facts" id="facts"></dl>
+<div class="grid">
+ <section class="panel"><div class="filters"><div class="seg" id="seg" role="group" aria-label="Show orders"></div><input type="search" id="find" placeholder="Supplier, order or product" aria-label="Find an order"></div>
+  <div class="scroll"><table><thead><tr><th>Order<th>Supplier<th>Stage<th>Arrives<th>Against plan<th class="n">Value</thead><tbody id="rows"></tbody></table></div><p id="none" class="soft" hidden style="padding-top:16px">No orders match. Clear the search or choose All.</p></section>
+ <section class="panel"><h2>Season budget</h2><p class="soft">Ordered so far, by category</p><ul class="budget" id="budget"></ul></section>
+</div></main>
+<dialog id="dlg" aria-labelledby="dt"><div class="box" id="box"></div></dialog>
+<script>
+const TODAY = "2026-10-01", STAGES = ["Ordered","In production","Shipped","Customs","In stock"];
+// id, supplier, product, category, value, agreed date, expected date, stage
+const orders = [
+ ["PO-118","Lumo Textiles","Wool coats","Outerwear",48200,"2026-09-28","2026-10-16",2],["PO-121","Bexley Knit","Merino sweaters","Knitwear",31500,"2026-10-05","2026-10-05",3],
+ ["PO-122","Northfold","Leather boots","Shoes",56900,"2026-10-08","2026-10-22",1],["PO-124","Casa Vera","Silk scarves","Accessories",12400,"2026-10-12","2026-10-09",2],
+ ["PO-125","Lumo Textiles","Puffer jackets","Outerwear",39800,"2026-10-20","2026-10-20",1],["PO-127","Ardent Denim","Straight jeans","Basics",27300,"2026-09-24","2026-09-23",4],
+ ["PO-129","Bexley Knit","Cardigans","Knitwear",18600,"2026-10-15","2026-10-19",2],["PO-130","Northfold","Winter sneakers","Shoes",34100,"2026-10-25","2026-10-25",1],
+ ["PO-131","Ardent Denim","Cotton T-shirts","Basics",9700,"2026-09-20","2026-09-20",4],["PO-133","Casa Vera","Leather gloves","Accessories",15800,"2026-10-10","2026-10-27",1],
+ ["PO-134","Lumo Textiles","Trench coats","Outerwear",28700,"2026-11-05","2026-11-05",0],["PO-136","Bexley Knit","Beanies","Accessories",6200,"2026-10-30","2026-10-30",0],
+].map(([id,supplier,product,category,value,due,eta,stage]) => ({id,supplier,product,category,value,due,eta,stage}));
+const limits = {Outerwear:110000, Shoes:100000, Knitwear:60000, Accessories:40000, Basics:40000};
+const $ = id => document.getElementById(id), usd = n => "$" + Math.round(n).toLocaleString("en-US"), sum = (a,f) => a.reduce((t,x) => t + f(x), 0);
+const day = d => new Date(d + "T00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}), days = (a,b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
+const delay = o => days(o.eta,o.due), received = o => o.stage === 4, late = o => !received(o) && delay(o) > 0, plural = (n,w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const views = {All:() => true, Late:late, "On time":o => !received(o) && !late(o), Received:received}; let view = "All";
+function plan(o) { const d = delay(o); if (received(o)) return '<span class="ok">Received</span>'; return d > 0 ? `<span class="late">${plural(d,"day")} late</span>` : d < 0 ? `<span class="ok">${plural(-d,"day")} early</span>` : "On time"; }
+function draw() {
+  const open = orders.filter(o => !received(o)), lateOnes = open.filter(late), soon = open.filter(o => days(o.eta,TODAY) <= 14);
+  $("facts").innerHTML = [["On the way",usd(sum(open,o => o.value)),plural(open.length,"order")],["Late",usd(sum(lateOnes,o => o.value)),plural(lateOnes.length,"order"),lateOnes.length],["Arriving in 14 days",usd(sum(soon,o => o.value)),plural(soon.length,"order")]]
+    .map(([a,b,c,bad]) => `<div><dt>${a}</dt><dd class="num ${bad ? "bad" : ""}">${b}</dd><dd style="font-size:16px;font-weight:400" class="soft">${c}</dd></div>`).join("");
+  $("seg").innerHTML = Object.keys(views).map(v => `<button aria-pressed="${v === view}" data-v="${v}">${v} ${orders.filter(views[v]).length}</button>`).join("");
+  const q = $("find").value.trim().toLowerCase(), shown = orders.filter(views[view]).filter(o => [o.id,o.supplier,o.product].join(" ").toLowerCase().includes(q)).sort((a,b) => received(a) - received(b) || delay(b) - delay(a) || a.eta.localeCompare(b.eta));
+  $("rows").innerHTML = shown.map(o => `<tr><td><button class="link" data-id="${o.id}">${o.id}</button><br><span class="soft">${o.product}</span><td>${o.supplier}<td><span class="steps ${late(o) ? "islate" : ""}" aria-hidden="true">${STAGES.map((_,i) => `<i class="${i <= o.stage ? "on" : ""}"></i>`).join("")}</span>${STAGES[o.stage]}<td class="num">${day(o.eta)}<td>${plan(o)}<td class="n">${usd(o.value)}</tr>`).join("");
+  $("none").hidden = shown.length > 0;
+  $("budget").innerHTML = Object.entries(limits).map(([c,max]) => { const used = sum(orders.filter(o => o.category === c),o => o.value), over = used > max; return `<li class="${over ? "over" : ""}"><div class="row"><b>${c}</b><span class="num">${usd(used)}</span></div><div class="bar"><i style="width:${Math.min(100,used / max * 100)}%"></i></div><span class="${over ? "late" : "soft"}">${over ? usd(used - max) + " over " : usd(max - used) + " left of "}${usd(max)}</span></li>`; }).join("");
+}
+function open(o) {
+  $("box").innerHTML = `<h2 id="dt">${o.id}: ${o.product}</h2><dl><dt>Supplier</dt><dd>${o.supplier}</dd><dt>Value</dt><dd>${usd(o.value)}</dd><dt>Agreed date</dt><dd>${day(o.due)}</dd><dt>${received(o) ? "Arrived" : "Expected"}</dt><dd>${day(o.eta)}${received(o) ? "" : ", " + plan(o).toLowerCase()}</dd></dl>
+   <ol class="path" style="list-style:none;padding:0">${STAGES.map((s,i) => `<li class="${i <= o.stage ? "done" : ""} ${i === o.stage ? "now" : ""}">${s}</li>`).join("")}</ol><div class="actions">${received(o) ? "" : `<button class="main" id="next">Move to "${STAGES[o.stage + 1]}"</button>`}<button class="plain" id="shut">Close</button></div>`;
+  if ($("next")) $("next").onclick = () => { o.stage++; if (received(o)) o.eta = TODAY; draw(); open(o); };
+  $("shut").onclick = () => $("dlg").close(); if (!$("dlg").open) $("dlg").showModal();
+}
+$("seg").onclick = e => { if (e.target.dataset.v) { view = e.target.dataset.v; draw(); $("seg").querySelector("[aria-pressed=true]").focus(); } };
+$("rows").onclick = e => { const o = orders.find(x => x.id === e.target.dataset.id); if (o) open(o); };
+$("dlg").onclick = e => { if (e.target === $("dlg")) $("dlg").close(); }; $("find").oninput = draw; draw();
+</script></body></html>

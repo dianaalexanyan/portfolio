@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock and profit planner: demo with invented data</title><meta name="description" content="Which products to reorder, which ads to cut and which prices to check."><link rel="stylesheet" href="demo.css">
+<style>
+.controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 36px; margin-bottom:20px; } .controls label { display:block; } .controls output { font-weight:600; float:right; } input[type=range] { width:100%; accent-color:var(--accent); margin:8px 0 0; } @media (max-width:820px) { .controls { grid-template-columns:1fr; } }
+svg { display:block; } td.why { white-space:normal; min-width:270px; line-height:1.35; } .filters { margin-bottom:4px; }
+</style></head><body><main>
+<div class="head"><div><h1>What needs a decision today?</h1><p class="soft">Marketplace sales, stock and ads, 3 to 30 September 2026</p></div><p class="soft">Invented shop and data. <a href="../">Back to my portfolio</a></p></div>
+<dl class="facts" id="facts"></dl>
+<section class="panel controls" aria-label="Assumptions">
+ <label>Delivery from the supplier <output id="o1"></output><input type="range" id="lead" min="5" max="60" value="21"></label>
+ <label>Stock to hold after delivery <output id="o2"></output><input type="range" id="cover" min="14" max="90" value="30"></label>
+ <label>Marketplace fee <output id="o3"></output><input type="range" id="fee" min="5" max="35" value="18"></label>
+</section>
+<section class="panel"><div class="filters"><div class="seg" id="seg" role="group" aria-label="Show products"></div></div>
+ <div class="scroll"><table><thead><tr><th>Product<th>Sales, 28 days<th class="n">Sold per day<th class="n">Stock lasts<th class="n">Profit per item<th>Do this<th>Why</thead><tbody id="rows"></tbody></table></div></section>
+<p class="soft" style="margin-top:14px">Profit per item is the price minus product cost, marketplace fee and ads. Move the sliders to see the decisions change.</p>
+</main>
+<script>
+// name, price, cost, stock, sold per day, change over the 28 days, ads per day
+const products = [["Wool scarf",39,11,118,9.2,.5,38],["Ceramic lamp",74,33,410,3.1,-.1,21],["Canvas backpack",58,24,96,5.4,.2,30],["Desk organizer",24,10,620,4.2,-.3,9],["Linen bedding",119,52,205,4.8,.1,62],["Steel bottle",27,12,340,7.6,0,71],["Yoga mat",34,27,180,3.9,-.2,14],["Coffee grinder",88,41,61,2.9,.6,24],["Wall clock",45,17,155,2.6,0,12],["Kids raincoat",42,18,44,6.1,.9,25]];
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const items = products.map(([name,price,cost,stock,rate,trend,ads]) => ({name,price,cost,stock,ads,sales:Array.from({length:28},(_,i) => Math.max(0,Math.round(rate * (1 + trend * (i / 27 - .5)) * (.65 + rnd() * .7))))}));
+const $ = id => document.getElementById(id), sum = a => a.reduce((x,y) => x + y, 0), usd = (n,d = 0) => (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const KINDS = ["Reorder","Cut ads","Check price","Sell off","Keep"]; let view = "All";
+function decide(p) {
+  const lead = +$("lead").value, cover = +$("cover").value, fee = $("fee").value / 100, units = sum(p.sales);
+  const perDay = sum(p.sales.slice(-14)) / 14, left = p.stock / perDay, before = p.price * (1 - fee) - p.cost, adsEach = p.ads * 28 / units, profit = before - adsEach;
+  let kind = "Keep", why = "Sells at a profit and has enough stock.";
+  if (before <= 0) [kind,why] = ["Check price",`Loses ${usd(-before,2)} per item even without ads.`];
+  else if (profit <= 0) [kind,why] = ["Cut ads",`Ads cost ${usd(adsEach,2)} per item, but only ${usd(before,2)} is left to pay for them.`];
+  else if (left <= lead) [kind,why] = ["Reorder",`Runs out ${Math.max(1,Math.round(lead - left))} days before a new delivery can arrive. Order ${Math.ceil((perDay * (lead + cover) - p.stock) / 10) * 10}.`];
+  else if (left <= lead + 7) [kind,why] = ["Reorder",`Less than a week of spare stock. Order ${Math.ceil((perDay * (lead + cover) - p.stock) / 10) * 10}.`];
+  else if (left > 120) [kind,why] = ["Sell off",`${usd(p.stock * p.cost)} is tied up in stock that lasts ${Math.round(left)} days.`];
+  return {...p,units,perDay,left,profit,kind,why};
+}
+function spark(v) { const m = Math.max(...v), w = []; for (let i = 0; i < 28; i += 2) w.push((v[i] + v[i + 1]) / 2); return `<svg width="130" height="32" aria-hidden="true"><polyline fill="none" stroke="#2b1b3d" stroke-width="2" stroke-linejoin="round" points="${w.map((y,i) => i * 9.8 + 1 + "," + (30 - y / m * 27).toFixed(1)).join(" ")}"/></svg>`; }
+function draw() {
+  $("o1").value = $("lead").value + " days"; $("o2").value = $("cover").value + " days"; $("o3").value = $("fee").value + "%";
+  const all = items.map(decide), count = k => all.filter(p => p.kind === k).length, todo = all.length - count("Keep"); if (view !== "All" && !count(view)) view = "All";
+  $("facts").innerHTML = [["Sales, 28 days",usd(sum(all.map(p => p.units * p.price)))],["Profit after fees and ads",usd(sum(all.map(p => p.units * p.profit)))],["Decisions to make",todo,todo]].map(([a,b,bad]) => `<div><dt>${a}</dt><dd class="num ${bad ? "bad" : ""}">${b}</dd></div>`).join("");
+  $("seg").innerHTML = ["All",...KINDS].filter(k => k === "All" || count(k)).map(k => `<button aria-pressed="${k === view}" data-v="${k}">${k} ${k === "All" ? all.length : count(k)}</button>`).join("");
+  $("rows").innerHTML = all.filter(p => view === "All" || p.kind === view).sort((a,b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.left - b.left).map(p => `<tr><td><b>${p.name}</b><br><span class="soft">${usd(p.price)}, ${p.stock} in stock</span><td>${spark(p.sales)}<td class="n">${p.perDay.toFixed(1)}<td class="n">${Math.round(p.left)} days<td class="n ${p.profit <= 0 ? "bad" : ""}">${usd(p.profit,2)}<td class="${p.kind === "Keep" ? "ok" : p.kind === "Sell off" ? "warn" : "bad"}">${p.kind}<td class="why">${p.why}</tr>`).join("");
+}
+$("seg").onclick = e => { if (e.target.dataset.v) { view = e.target.dataset.v; draw(); $("seg").querySelector("[aria-pressed=true]").focus(); } };
+["lead","cover","fee"].forEach(i => $(i).oninput = draw); draw();
+</script></body></html>
