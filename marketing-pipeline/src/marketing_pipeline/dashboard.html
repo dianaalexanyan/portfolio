@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do the ads pay off?</title>
+<style>
+:root { color-scheme: light; --page:#f9f9f9; --card:#fff; --ink:#191919; --ink2:#666; --line:#e4e4e4;
+  --s1:#257de0; --s2:#f47230; --pos:#257de0; --neg:#ec4647; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0b0b0b; --card:#191919;
+  --ink:#efefef; --ink2:#9c9c9c; --line:#333; --s1:#338ced; --s2:#e76624; --pos:#338ced; --neg:#eb6263; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+main { max-width:1080px; margin:0 auto; padding:32px 20px 48px; }
+h1 { font-size:28px; line-height:1.2; margin:0; } h2 { font-size:17px; margin:0 0 2px; }
+p { margin:0; } .note { color:var(--ink2); }
+header { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:end; justify-content:space-between; margin-bottom:24px; }
+select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:16px; }
+.tiles .card { margin:0; } .value { font-size:30px; font-weight:600; line-height:1.3; }
+.chart { position:relative; margin-top:12px; } svg { display:block; width:100%; height:auto; overflow:visible; }
+svg text { font:13px system-ui, sans-serif; fill:var(--ink2); } svg .v { fill:var(--ink); font-weight:600; }
+.legend { display:flex; gap:18px; margin-top:8px; color:var(--ink2); } .legend i { display:inline-block; width:14px; height:3px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+.tip { position:absolute; pointer-events:none; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; white-space:nowrap; box-shadow:0 4px 14px rgb(0 0 0/.12); }
+.scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; margin-top:10px; }
+th,td { padding:9px 12px 9px 0; border-top:1px solid var(--line); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+th { color:var(--ink2); font-weight:500; border:0; } th:first-child,td:first-child { text-align:left; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Do the ads pay off?</h1><p class="note" id="range"></p></div>
+  <label>Period <select id="period"><option value="30">Last 30 days</option><option value="0" selected>All days</option></select></label>
+</header>
+<div class="tiles" id="tiles"></div>
+<section class="card"><h2>Profit after ads, by campaign</h2>
+  <p class="note">Shop revenue minus product cost and ad spend</p><div class="chart" id="bars"></div></section>
+<section class="card"><h2>Shop revenue and ad spend per week</h2>
+  <div class="legend"><span><i style="background:var(--s1)"></i>Shop revenue</span><span><i style="background:var(--s2)"></i>Ad spend</span></div>
+  <div class="chart" id="lines"></div></section>
+<section class="card"><h2>What the platform claims and what the shop recorded</h2>
+  <p class="note">ROAS is revenue for each $1 of ad spend</p><div class="scroll"><table id="table"></table></div></section>
+<p class="note">Synthetic data. No real company is shown.</p>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+const money = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const dateText = d => new Date(d + "T00:00Z").toLocaleDateString("en-GB", {day:"numeric", month:"short", timeZone:"UTC"});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum = (rows, key) => rows.reduce((t, r) => t + r[key], 0);
+
+function tooltip(box) {
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.append(tip);
+  return (event, html) => {
+    if (!html) { tip.hidden = true; return; }
+    tip.hidden = false; tip.innerHTML = html;
+    const b = box.getBoundingClientRect();
+    tip.style.left = Math.max(0, Math.min(event.clientX - b.left + 14, b.width - tip.offsetWidth)) + "px";
+    tip.style.top = (event.clientY - b.top - tip.offsetHeight - 10) + "px";
+  };
+}
+
+function drawBars(rows) {
+  const W = $("bars").clientWidth, narrow = W < 560, left = narrow ? 0 : 190, right = 70, gap = 60, step = narrow ? 58 : 46, H = rows.length * step;
+  const low = Math.min(0, ...rows.map(r => r.profit)), high = Math.max(0, ...rows.map(r => r.profit));
+  const x = v => left + gap + (v - low) / ((high - low) || 1) * (W - left - right - gap), zero = x(0);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profit after ads by campaign; values are in the table below">`;
+  rows.forEach((r, i) => {
+    const y = i * step + (narrow ? 26 : 12), h = 22, w = Math.abs(x(r.profit) - zero), q = Math.min(4, w), pos = r.profit >= 0, d = pos ? 1 : -1;
+    s += `<text class="v" x="0" y="${narrow ? y - 8 : y + 16}">${esc(r.campaign)}</text>
+      <path fill="var(--${pos ? "pos" : "neg"})" d="M${zero} ${y}h${d*(w-q)}q${d*q} 0 ${d*q} ${q}v${h-2*q}q0 ${q} ${-d*q} ${q}h${-d*(w-q)}z"/>
+      <text class="v" x="${x(r.profit) + d*8}" y="${y + 16}" text-anchor="${pos ? "start" : "end"}">${money(r.profit)}</text>
+      <rect data-i="${i}" x="0" y="${i*step}" width="${W}" height="${step}" fill="transparent"/>`;
+  });
+  $("bars").innerHTML = s + (narrow ? "" : `<line x1="${zero}" x2="${zero}" y1="0" y2="${H}" stroke="var(--line)"/>`) + "</svg>";
+  const show = tooltip($("bars"));
+  $("bars").querySelectorAll("rect").forEach(el => {
+    const r = rows[el.dataset.i];
+    el.onpointermove = e => show(e, `<b>${esc(r.campaign)}</b><br>Gross profit ${money(r.gross)}<br>Ad spend ${money(r.spend)}<br>After ads ${money(r.profit)}`);
+    el.onpointerleave = e => show(e);
+  });
+}
+
+function drawLines(shop) {
+  const weeks = [];  // full weeks only, counted back from the last day
+  for (let end = shop.length; end >= 7; end -= 7) {
+    const part = shop.slice(end - 7, end);
+    weeks.unshift({from: part[0].day, to: part[6].day, revenue: sum(part, "revenue"), spend: sum(part, "ad_spend")});
+  }
+  const W = $("lines").clientWidth, H = 260, left = 50, right = 20, top = 10, bottom = 30;
+  const max = Math.max(1, ...weeks.map(w => Math.max(w.revenue, w.spend)));
+  const unit = [500,1000,2000,2500,5000,10000,20000,50000,100000].find(u => max / u <= 5) || max / 4, limit = Math.ceil(max / unit) * unit;
+  const x = i => left + (weeks.length > 1 ? i / (weeks.length - 1) : .5) * (W - left - right), y = v => top + (1 - v / limit) * (H - top - bottom);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly shop revenue and ad spend">`;
+  for (let v = 0; v <= limit; v += unit) s += `<line x1="${left}" x2="${W-right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${left-10}" y="${y(v)+4}" text-anchor="end">$${v >= 1000 ? v/1000 + "k" : v}</text>`;
+  const every = Math.ceil(weeks.length / Math.min(7, W / 80));
+  weeks.forEach((w, i) => { if ((weeks.length - 1 - i) % every === 0) s += `<text x="${x(i)}" y="${H-6}" text-anchor="${i === weeks.length-1 ? "end" : "middle"}">${dateText(w.to)}</text>`; });
+  for (const [key, color] of [["spend","--s2"],["revenue","--s1"]])
+    s += `<polyline fill="none" stroke="var(${color})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${weeks.map((w,i) => x(i)+","+y(w[key])).join(" ")}"/>`;
+  s += `<line id="cross" y1="${top}" y2="${H-bottom}" stroke="var(--ink2)" visibility="hidden"/><rect x="${left}" y="0" width="${W-left-right}" height="${H-bottom}" fill="transparent"/></svg>`;
+  $("lines").innerHTML = s;
+  const show = tooltip($("lines")), area = $("lines").querySelector("rect"), cross = $("cross");
+  area.onpointermove = e => {
+    if (!weeks.length) return;
+    const b = area.getBoundingClientRect(), i = Math.round((e.clientX - b.left) / b.width * (weeks.length - 1)), w = weeks[i];
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    show(e, `<b>${dateText(w.from)} to ${dateText(w.to)}</b><br>Shop revenue ${money(w.revenue)}<br>Ad spend ${money(w.spend)}`);
+  };
+  area.onpointerleave = e => { show(e); cross.setAttribute("visibility", "hidden"); };
+}
+
+function draw() {
+  const n = Number($("period").value), shop = n ? data.shop.slice(-n) : data.shop;
+  if (!shop.length) return;
+  const first = shop[0].day, last = shop[shop.length - 1].day, daily = data.campaigns.filter(r => r.day >= first);
+  const rows = [...new Set(daily.map(r => r.campaign))].map(campaign => {
+    const own = daily.filter(r => r.campaign === campaign);
+    return {campaign, channel: own[0].channel, spend: sum(own,"spend"), claimed: sum(own,"claimed_revenue"), orders: sum(own,"shop_orders"),
+      revenue: sum(own,"shop_revenue"), gross: sum(own,"gross_profit"), profit: sum(own,"profit_after_ads")};
+  }).sort((a, b) => b.profit - a.profit);
+  const spend = sum(rows,"spend"), fromAds = sum(rows,"revenue"), roas = (a, b) => b ? (a / b).toFixed(1) : "–";
+  $("range").textContent = `${dateText(first)} to ${dateText(last)} ${last.slice(0, 4)}`;
+  $("tiles").innerHTML = [["Ad spend", money(spend)], ["Shop revenue from ads", money(fromAds)], ["Profit after ads", money(sum(rows,"profit"))], ["ROAS, from shop sales", roas(fromAds, spend)]]
+    .map(([a, b]) => `<div class="card"><p class="note">${a}</p><p class="value">${b}</p></div>`).join("");
+  drawBars(rows); drawLines(shop);
+  $("table").innerHTML = "<tr><th>Campaign<th>Channel<th>Spend<th>Claimed ROAS<th>Shop ROAS<th>Orders<th>Profit after ads</tr>" + rows.map(r =>
+    `<tr><td>${esc(r.campaign)}<td>${esc(r.channel)}<td>${money(r.spend)}<td>${roas(r.claimed, r.spend)}<td>${roas(r.revenue, r.spend)}<td>${r.orders}<td>${money(r.profit)}</tr>`).join("");
+}
+$("period").onchange = draw; draw();
+let width = innerWidth; addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
+</script>
+</body>
+</html>

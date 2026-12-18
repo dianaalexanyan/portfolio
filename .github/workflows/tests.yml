@@ -5,6 +5,15 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: marketing_test
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: demo
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,4 +28,14 @@ jobs:
         working-directory: code-review-sample
         run: |
           pip install pytest requests
+          pytest
+      - name: Marketing pipeline
+        working-directory: marketing-pipeline
+        run: |
+          pip install -e ".[dev]"
+          pytest
+      - name: Review assistant
+        working-directory: review-assistant
+        run: |
+          pip install -e ".[dev]"
           pytest

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marketing-pipeline"
+version = "0.1.0"
+description = "Joins advertising data with shop sales in PostgreSQL and builds a profit dashboard"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["psycopg[binary]>=3.1,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+marketing-pipeline = "marketing_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+marketing_pipeline = ["sql/*.sql", "*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

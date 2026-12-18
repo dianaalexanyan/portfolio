@@ -14,6 +14,22 @@ Ask an online store's database about sales, profit, ads and stock in plain langu
 
 [![Store assistant](assets/mcp-store-assistant.png)](mcp-store-assistant)
 
+### [Marketing pipeline: do the ads pay off?](marketing-pipeline)
+
+Joins ad spend with shop sales in PostgreSQL and shows the profit each campaign leaves. In the sample data, it finds a campaign that looks good on the ads platform but loses money.
+
+`Python` `PostgreSQL` `SQL` `ETL` `Dashboard`
+
+[![Marketing dashboard](assets/marketing-pipeline.png)](marketing-pipeline)
+
+### [Review assistant: AI drafts, a person decides](review-assistant)
+
+Claude drafts replies to customer reviews. Rules written in code stop promises and risky cases, and a person approves the rest.
+
+`Python` `Claude API` `AI safety checks` `pytest`
+
+[![Review assistant](assets/review-assistant.png)](review-assistant)
+
 ### [Code review sample](code-review-sample)
 
 A review of a small ad-reporting script: seven findings in order of priority, the fixed code, and a test for each finding. One of them showed a losing campaign as profitable.
