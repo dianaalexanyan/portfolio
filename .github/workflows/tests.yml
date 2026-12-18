@@ -1,0 +1,22 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: MCP store assistant
+        working-directory: mcp-store-assistant
+        run: |
+          pip install -e ".[dev]"
+          pytest
+      - name: Code review sample
+        working-directory: code-review-sample
+        run: |
+          pip install pytest requests
+          pytest
