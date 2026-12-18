@@ -4,8 +4,6 @@
 
 I lead a data analytics team and build tools that connect AI to business data. This repository has small, working examples of what I do.
 
-**Hire me:** [Upwork profile](https://www.upwork.com/freelancers/~0114d9c6ce98d8a8ca)
-
 ## Projects
 
 ### [Store assistant: an MCP server for Claude](mcp-store-assistant)
