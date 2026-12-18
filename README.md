@@ -1,5 +1,7 @@
 # Diana Alexanyan: AI, data and code review
 
+[![tests](https://github.com/dianaalexanyan/portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/dianaalexanyan/portfolio/actions/workflows/tests.yml)
+
 I lead a data analytics team and build tools that connect AI to business data. This repository has small, working examples of what I do.
 
 **Hire me:** [Upwork profile](https://www.upwork.com/freelancers/~0114d9c6ce98d8a8ca)
@@ -21,6 +23,12 @@ A review of a small ad-reporting script: seven findings in order of priority, th
 `Python` `SQL` `Security` `Code review`
 
 [![Code review sample](assets/code-review-sample.png)](code-review-sample)
+
+### [Show manager: a REST API](https://github.com/dianaalexanyan/show-manager)
+
+An API and text menu for tracking shows, with suggestions based on what you watched.
+
+`Python` `FastAPI` `SQLAlchemy` `pytest`
 
 ## What I can help with
 

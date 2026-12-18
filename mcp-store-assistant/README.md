@@ -20,6 +20,19 @@ All data is synthetic and created by a script in this repository.
 
 In the sample data, Running shoes have the highest revenue but are only fourth by gross profit, and will sell out in under 10 days. Those are three separate tools, which Claude can combine in one answer.
 
+## How it works
+
+```mermaid
+flowchart LR
+    A[You ask a question] --> B[Claude]
+    B -->|calls a tool| C[MCP server]
+    C --> D{Allowed?}
+    D -->|yes| E[(Store database, read-only)]
+    D -->|no| F[Error with the reason]
+    E -->|up to 200 rows| B
+    F --> B
+```
+
 ## How it is kept safe
 
 Claude writes some of the SQL itself, so the server doesn't trust it:
