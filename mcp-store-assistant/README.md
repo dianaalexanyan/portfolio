@@ -1,8 +1,10 @@
+![Ask your store's data. Revenue and gross profit for three products](../assets/banner-store-assistant.png)
+
 # Store assistant: an MCP server for Claude
 
-Connects Claude to an online store's database, so people can ask questions in plain language instead of waiting for a report. Claude can read the numbers, but it can't change anything or see customer details.
+![Python](https://img.shields.io/badge/Python-0a6b4d?style=flat-square&logo=python&logoColor=white) ![Claude](https://img.shields.io/badge/Claude-0a6b4d?style=flat-square&logo=claude&logoColor=white) ![MCP](https://img.shields.io/badge/MCP-0a6b4d?style=flat-square) ![SQLite](https://img.shields.io/badge/SQLite-0a6b4d?style=flat-square&logo=sqlite&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-0a6b4d?style=flat-square&logo=pytest&logoColor=white)
 
-![Tools and sample results](../assets/mcp-store-assistant.png)
+Connects Claude to an online store's database, so people can ask questions in plain language instead of waiting for a report. Claude can read the numbers, but it can't change anything or see customer details.
 
 All data is synthetic and created by a script in this repository.
 
@@ -20,6 +22,12 @@ All data is synthetic and created by a script in this repository.
 
 In the sample data, Running shoes have the highest revenue but are only fourth by gross profit, and will sell out in under 10 days. Those are three separate tools, which Claude can combine in one answer.
 
+## What Claude gets back
+
+Three real calls to the server. The last one asks for customer emails and is refused.
+
+![Ad results, products that will sell out soon, and a refused request](../assets/store-assistant-calls.png)
+
 ## How it works
 
 ```mermaid
@@ -31,6 +39,10 @@ flowchart LR
     D -->|no| F[Error with the reason]
     E -->|up to 200 rows| B
     F --> B
+    classDef step fill:#c9e6d5,stroke:#0a6b4d,color:#10302a,stroke-width:2px
+    classDef key fill:#0a6b4d,stroke:#0a6b4d,color:#ffffff
+    class A,B,C,E,F step
+    class D key
 ```
 
 ## How it is kept safe

@@ -1,10 +1,29 @@
+![AI drafts, a person decides. Of 24 sample reviews, 8 are approved by the rules and 16 wait for a person](../assets/banner-review-assistant.png)
+
 # Review assistant: AI drafts, a person decides
+
+![Python](https://img.shields.io/badge/Python-8a2a6b?style=flat-square&logo=python&logoColor=white) ![Claude](https://img.shields.io/badge/Claude-8a2a6b?style=flat-square&logo=claude&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-8a2a6b?style=flat-square&logo=sqlite&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-8a2a6b?style=flat-square&logo=pytest&logoColor=white)
 
 Claude reads each customer review and drafts a reply in the same language. Fixed rules then check the draft. Simple thank-yous can be approved automatically, and everything else waits for a person.
 
 ![What happens to a review](../assets/review-assistant.png)
 
 All reviews are invented.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[New review] --> B[Claude drafts a reply]
+    B --> C{Rules: safe and simple?}
+    C -->|yes| D[Approved]
+    C -->|no| E[A person approves, edits or skips]
+    E --> D
+    classDef step fill:#f9cf97,stroke:#8a2a6b,color:#35172f,stroke-width:2px
+    classDef key fill:#8a2a6b,stroke:#8a2a6b,color:#ffffff
+    class A,B,E step
+    class C,D key
+```
 
 ## Why the rules are separate from the AI
 
@@ -26,6 +45,8 @@ review-assistant review            # approve, edit or skip each reply
 review-assistant export            # approved replies only
 pytest
 ```
+
+![A person rewrites one draft and skips another](../assets/review-assistant-run.png)
 
 With Claude, set `ANTHROPIC_API_KEY` and leave out `--no-ai`. Each review is then one paid request.
 

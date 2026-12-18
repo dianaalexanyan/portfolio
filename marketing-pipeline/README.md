@@ -1,8 +1,14 @@
+![Do the ads pay off? Claimed and real revenue for three campaigns](../assets/banner-marketing-pipeline.png)
+
 # Marketing pipeline: do the ads pay off?
+
+![Python](https://img.shields.io/badge/Python-1f45c4?style=flat-square&logo=python&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-1f45c4?style=flat-square&logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-1f45c4?style=flat-square&logo=docker&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-1f45c4?style=flat-square&logo=pytest&logoColor=white)
 
 Ads platforms report their own success, and several of them can claim the same sale. This pipeline puts ad spend next to what the shop really sold, and shows the profit each campaign leaves.
 
-![Dashboard](../assets/marketing-pipeline.png)
+[**Open the live dashboard**](https://dianaalexanyan.github.io/demo/ads-dashboard.html)
+
+[![Dashboard](../assets/marketing-pipeline.png)](https://dianaalexanyan.github.io/demo/ads-dashboard.html)
 
 In the sample data, the campaign "New customers video" claims $3.80 of revenue for each $1 spent. The shop recorded $1.60, and after product costs the campaign loses money.
 
@@ -18,6 +24,10 @@ flowchart LR
     D --> E{Checks pass?}
     E -->|yes| F[Dashboard]
     E -->|no| G[Stop and keep the last good report]
+    classDef step fill:#cfe0f7,stroke:#1f45c4,color:#14213d,stroke-width:2px
+    classDef key fill:#1f45c4,stroke:#1f45c4,color:#ffffff
+    class A,B,C,D,G step
+    class E,F key
 ```
 
 ## Problems it handles
