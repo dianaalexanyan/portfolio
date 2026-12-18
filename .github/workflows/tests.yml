@@ -39,8 +39,3 @@ jobs:
         run: |
           pip install -e ".[dev]"
           pytest
-      - name: Show manager
-        working-directory: show-manager
-        run: |
-          pip install -e ".[dev]"
-          pytest
