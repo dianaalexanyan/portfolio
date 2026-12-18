@@ -2,7 +2,7 @@
 
 # Marketing pipeline: do the ads pay off?
 
-![Python](https://img.shields.io/badge/Python-1f45c4?style=flat-square&logo=python&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-1f45c4?style=flat-square&logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-1f45c4?style=flat-square&logo=docker&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-1f45c4?style=flat-square&logo=pytest&logoColor=white)
+![Python](../assets/badges/python-1f45c4.svg) ![PostgreSQL](../assets/badges/postgresql-1f45c4.svg) ![Docker](../assets/badges/docker-1f45c4.svg) ![pytest](../assets/badges/pytest-1f45c4.svg)
 
 Ads platforms report their own success, and several of them can claim the same sale. This pipeline puts ad spend next to what the shop really sold, and shows the profit each campaign leaves.
 

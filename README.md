@@ -2,7 +2,7 @@
 
 # Diana Alexanyan: AI, data and code review
 
-[![tests](https://img.shields.io/github/actions/workflow/status/dianaalexanyan/portfolio/tests.yml?style=flat-square&label=tests)](https://github.com/dianaalexanyan/portfolio/actions/workflows/tests.yml)
+[![tests](https://github.com/dianaalexanyan/portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/dianaalexanyan/portfolio/actions/workflows/tests.yml)
 
 I lead a data analytics team and build tools that connect AI to business data. This repository has small, working examples of what I do.
 
@@ -14,7 +14,7 @@ I lead a data analytics team and build tools that connect AI to business data. T
 
 Joins ad spend with shop sales in PostgreSQL and shows the profit each campaign leaves. In the sample data, it finds a campaign that looks good on the ads platform but loses money.
 
-![Python](https://img.shields.io/badge/Python-1f45c4?style=flat-square&logo=python&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-1f45c4?style=flat-square&logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-1f45c4?style=flat-square&logo=docker&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-1f45c4?style=flat-square&logo=pytest&logoColor=white)
+![Python](assets/badges/python-1f45c4.svg) ![PostgreSQL](assets/badges/postgresql-1f45c4.svg) ![Docker](assets/badges/docker-1f45c4.svg) ![pytest](assets/badges/pytest-1f45c4.svg)
 
 [**Live dashboard**](https://dianaalexanyan.github.io/demo/ads-dashboard.html) | [**Project**](marketing-pipeline)
 
@@ -24,7 +24,7 @@ Joins ad spend with shop sales in PostgreSQL and shows the profit each campaign 
 
 An MCP server: ask about sales, profit, ads and stock in plain language. Claude gets read-only access and can't see customer details.
 
-![Python](https://img.shields.io/badge/Python-0a6b4d?style=flat-square&logo=python&logoColor=white) ![Claude](https://img.shields.io/badge/Claude-0a6b4d?style=flat-square&logo=claude&logoColor=white) ![MCP](https://img.shields.io/badge/MCP-0a6b4d?style=flat-square) ![pytest](https://img.shields.io/badge/pytest-0a6b4d?style=flat-square&logo=pytest&logoColor=white)
+![Python](assets/badges/python-0a6b4d.svg) ![Claude](assets/badges/claude-0a6b4d.svg) ![MCP](assets/badges/mcp-0a6b4d.svg) ![pytest](assets/badges/pytest-0a6b4d.svg)
 
 [**Project**](mcp-store-assistant)
 
@@ -34,7 +34,7 @@ An MCP server: ask about sales, profit, ads and stock in plain language. Claude 
 
 Claude drafts replies to customer reviews. Rules written in code hold back promises and risky cases, and a person decides on those.
 
-![Python](https://img.shields.io/badge/Python-8a2a6b?style=flat-square&logo=python&logoColor=white) ![Claude](https://img.shields.io/badge/Claude-8a2a6b?style=flat-square&logo=claude&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-8a2a6b?style=flat-square&logo=sqlite&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-8a2a6b?style=flat-square&logo=pytest&logoColor=white)
+![Python](assets/badges/python-8a2a6b.svg) ![Claude](assets/badges/claude-8a2a6b.svg) ![SQLite](assets/badges/sqlite-8a2a6b.svg) ![pytest](assets/badges/pytest-8a2a6b.svg)
 
 [**Project**](review-assistant)
 
@@ -44,7 +44,7 @@ Claude drafts replies to customer reviews. Rules written in code hold back promi
 
 A review of a small ad-reporting script: seven findings in order of priority, the fixed code, and a test for each one.
 
-![Python](https://img.shields.io/badge/Python-9b1233?style=flat-square&logo=python&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-9b1233?style=flat-square&logo=sqlite&logoColor=white) ![Security](https://img.shields.io/badge/Security-9b1233?style=flat-square) ![pytest](https://img.shields.io/badge/pytest-9b1233?style=flat-square&logo=pytest&logoColor=white)
+![Python](assets/badges/python-9b1233.svg) ![SQLite](assets/badges/sqlite-9b1233.svg) ![Security](assets/badges/security-9b1233.svg) ![pytest](assets/badges/pytest-9b1233.svg)
 
 [**Report**](code-review-sample/REVIEW.md) | [**Project**](code-review-sample)
 

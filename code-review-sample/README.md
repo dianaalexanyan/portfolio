@@ -2,7 +2,7 @@
 
 # Code review sample
 
-![Python](https://img.shields.io/badge/Python-9b1233?style=flat-square&logo=python&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-9b1233?style=flat-square&logo=sqlite&logoColor=white) ![Security](https://img.shields.io/badge/Security-9b1233?style=flat-square) ![pytest](https://img.shields.io/badge/pytest-9b1233?style=flat-square&logo=pytest&logoColor=white)
+![Python](../assets/badges/python-9b1233.svg) ![SQLite](../assets/badges/sqlite-9b1233.svg) ![Security](../assets/badges/security-9b1233.svg) ![pytest](../assets/badges/pytest-9b1233.svg)
 
 What I deliver when I review code: a short written report in order of priority, the fixed code, and tests that prove each finding.
 

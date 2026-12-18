@@ -2,7 +2,7 @@
 
 # Review assistant: AI drafts, a person decides
 
-![Python](https://img.shields.io/badge/Python-8a2a6b?style=flat-square&logo=python&logoColor=white) ![Claude](https://img.shields.io/badge/Claude-8a2a6b?style=flat-square&logo=claude&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-8a2a6b?style=flat-square&logo=sqlite&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-8a2a6b?style=flat-square&logo=pytest&logoColor=white)
+![Python](../assets/badges/python-8a2a6b.svg) ![Claude](../assets/badges/claude-8a2a6b.svg) ![SQLite](../assets/badges/sqlite-8a2a6b.svg) ![pytest](../assets/badges/pytest-8a2a6b.svg)
 
 Claude reads each customer review and drafts a reply in the same language. Fixed rules then check the draft. Simple thank-yous can be approved automatically, and everything else waits for a person.
 

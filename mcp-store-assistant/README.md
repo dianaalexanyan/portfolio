@@ -2,7 +2,7 @@
 
 # Store assistant: an MCP server for Claude
 
-![Python](https://img.shields.io/badge/Python-0a6b4d?style=flat-square&logo=python&logoColor=white) ![Claude](https://img.shields.io/badge/Claude-0a6b4d?style=flat-square&logo=claude&logoColor=white) ![MCP](https://img.shields.io/badge/MCP-0a6b4d?style=flat-square) ![SQLite](https://img.shields.io/badge/SQLite-0a6b4d?style=flat-square&logo=sqlite&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-0a6b4d?style=flat-square&logo=pytest&logoColor=white)
+![Python](../assets/badges/python-0a6b4d.svg) ![Claude](../assets/badges/claude-0a6b4d.svg) ![MCP](../assets/badges/mcp-0a6b4d.svg) ![SQLite](../assets/badges/sqlite-0a6b4d.svg) ![pytest](../assets/badges/pytest-0a6b4d.svg)
 
 Connects Claude to an online store's database, so people can ask questions in plain language instead of waiting for a report. Claude can read the numbers, but it can't change anything or see customer details.
 
